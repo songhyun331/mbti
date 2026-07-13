@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏫 하이퍼리얼리즘 학교생활 MBTI 테스트</title>
+    <style>
+        :root {
+            --pastel-green: #E8F5E9;
+            --pastel-blue: #E3F2FD;
+            --pastel-pink: #FCE4EC;
+            --mint: #A5D6A7;
+            --sky: #90CAF9;
+            --rose: #F48FB1;
+            --text-color: #37474F;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--pastel-green), var(--pastel-blue), var(--pastel-pink));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            color: var(--text-color);
+            word-break: keep-all;
+        }
+
+        /* 버튼마다 다른 파스텔 색상 부여 */
+        .btn-a { background-color: var(--pastel-blue); }
+        .btn-a:hover { background-color: var(--sky); transform: translateY(-2px); }
+        
+        .btn-b { background-color: var(--pastel-pink); }
+        .btn-b:hover { background-color: var(--rose); transform: translateY(-2px); }
+
+        .start-btn {
+            background-color: var(--mint);
+            font-size: 1.2rem;
+            padding: 18px;
+            margin-top: 20px;
+        }
+        .start-btn:hover { background-color: #81C784; transform: translateY(-2px); }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sky), var(--mint), var(--rose));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+
+        .result-desc {
+            text-align: left;
+            background-color: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .result-desc ul {
+            padding-left: 20px;
+            margin: 10px 0 0 0;
+        }
+
+        .result-desc li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 시작 화면 -->
+    <div id="start-screen" class="container">
+        <h1>🏫 학교 생활로 보는 MBTI</h1>
+        <p class="subtitle">만약 내가 다시 학생으로 돌아간다면..?</p>
+        <div style="font-size: 5rem; margin: 30px 0;">🎒</div>
+        <button class="btn start-btn" onclick="startTest()">테스트 시작하기</button>
+    </div>
+
+    <!-- 2. 테스트 화면 -->
+    <div id="question-screen" class="container hidden">
+        <div class="progress-bar">
+            <div id="progress" class="progress"></div>
+        </div>
+        <div id="question-number" style="font-size: 0.9rem; color: #95a5a6; font-weight: bold; margin-bottom: 10px;"></div>
+        <div id="question" class="question-text">질문 텍스트</div>
+        <button id="answerA" class="btn btn-a" onclick="submitAnswer('A')">선택지 A</button>
+        <button id="answerB" class="btn btn-b" onclick="submitAnswer('B')">선택지 B</button>
+    </div>
+
+    <!-- 3. 결과 화면 -->
+    <div id="result-screen" class="container hidden">
+        <h1>당신의 학교 생활 유형은?</h1>
+        <div id="result-mbti" class="result-title">MBTI</div>
+        <div id="result-explain" class="result-desc">
+            <!-- 결과 설명이 들어갈 자리 -->
+        </div>
+        <button class="btn start-btn" onclick="restartTest()" style="margin-top: 30px;">다시 테스트하기 🔄</button>
+    </div>
+
+    <script>
+        // 하이퍼 리얼리즘 학교생활 질문 데이터 (12문항)
+        const questions = [
+            { // 1. E vs I
+                q: "학기 초, 아직 아무랑도 안 친한데 자리를 바꾸란다. 이때 내 행동은?",
+                a: "옆자리 짝꿍한테 슬쩍 말 건다. '혹시 몇 반이었어?'",
+                b: "먼저 말 걸어줄 때까지 일단 폰 보거나 자는 척한다.",
+                type: "EI"
+            },
+            { // 2. N vs S
+                q: "교장선생님 훈화말씀이 20분째 이어지고 있다. 무슨 생각 해?",
+                a: "'만약 지금 학교에 좀비 사태 터지면 창문으로 뛰어내려야 하나?' 온갖 상상 중",
+                b: "'아 언제 끝나냐... 다리 아프다. 오늘 급식 뭐였더라'",
+                type: "NS"
+            },
+            { // 3. T vs F
+                q: "친구가 시험 조지고 울면서 '나 공부 진짜 열심히 했는데 망했어ㅠㅠ' 할 때 내 대답은?",
+                a: "속상하겠다ㅠㅠ 몇 번 문제 틀렸는데? (조용히 시험지 맞춰보려고 함)",
+                b: "헐 어떡해ㅠㅠㅠ 진짜 속상하겠다, 출제 오류 아니야?! 같이 울컥함",
+                type: "TF"
+            },
+            { // 4. P vs J
+                q: "드디어 기다리던 시험 끝! 오늘 뭐하고 놀지?",
+                a: "계획? 그게 뭐임? 그냥 마음 맞는 애들이랑 이끄는 대로 노래방이든 PC방이든 감",
+                b: "시험 3일 전부터 이미 동선, 맛집, 코인노래방 위치까지 풀코스로 짜둠",
+                type: "PJ"
+            },
+            { // 5. E vs I
+                q: "체육대회 당일! 반티 맞춰 입고 운동장에 나갔을 때 내 상태는?",
+                a: "얼굴에 페이스페인팅하고 확성기 들고 응원단장 빙의해서 날아다님",
+                b: "기가 쭉쭉 빨림. 응원은 적당히 박수만 치고 스탠드 그늘막 아래 숨어있음",
+                type: "EI"
+            },
+            { // 6. N vs S
+                q: "국어 시간, 쌤이 시를 읽고 '작가의 숨겨진 의도'를 말해보라는데?",
+                a: "작가의 불우한 일생과 시대적 배경을 조합해 심오한 우주의 섭리까지 상상해 냄",
+                b: "그냥 눈에 보이는 대로 '배가 고파서 쓴 것 같습니다' 했다가 혼남",
+                type: "NS"
+            },
+            { // 7. T vs F
+                q: "조별 과제 잔혹사 시작. 한 놈이 잠수를 탔다. 빡친 내 대답은?",
+                a: "이름 뺀다고 톡방에 선전포고하고, 실제로 발표 자료에서 가차 없이 지워버림",
+                b: "아 씨 어쩌지... 분위기 싸해질까 봐 걱정하며 일단 내가 독박 써서 다 함",
+                type: "TF"
+            },
+            { // 8. P vs J
+                q: "수행평가 마감일 'D-7' 공지가 떴다!",
+                a: "D-1 밤 11시부터 에너지 드링크 때려 부으며 초인적인 힘으로 마감 직전 제출",
+                b: "공지 뜬 날 바로 목차 짜고 자료 조사 시작해서 여유롭게 D-3에 끝냄",
+                type: "PJ"
+            },
+            { // 9. E vs I
+                q: "주말인데 반 단톡방에 '야 지금 심심한 사람 코노 갈래?'라고 톡이 왔다",
+                a: "개이득! 바로 옷 입으면서 '나 나감 몇 시 어디서 봄?' 답장 침",
+                b: "안 읽씹 시전하거나 한참 뒤에 '아 나 지금 봄 ㅠㅠ 잼게 노셈' 보냄",
+                type: "EI"
+            },
+            { // 10. N vs S
+                q: "수학 여행 가려고 버스에 탔다. 자리에 앉자마자 드는 생각은?",
+                a: "'만약 이 버스가 절벽에서 구르면 난 의자 밑으로 숨어야지' 탈출 시뮬레이션 돌림",
+                b: "'언제 휴게소 가지? 알감자 먹어야지' 졸리니까 이어폰 꽂고 잘 준비함",
+                type: "NS"
+            },
+            { // 11. T vs F
+                q: "수업 시간에 발표하다가 목소리가 삑사리 나서 애들이 빵 터졌다! 내 심정은?",
+                a: "쪽팔린 건 3초. '아 웃겼으면 됐다' 하고 쿨하게 넘김",
+                b: "집에 가는 길에도 생각나고, 침대 킥 하면서 평생 이불 찰 흑역사 적립됨",
+                type: "TF"
+            },
+            { // 12. P vs J
+                q: "내일 학교 갈 준비를 하는 내 책상의 모습은?",
+                a: "교과서? 아침에 자습 시간이나 쉬는 시간에 대충 가방에 쑤셔 넣음",
+                b: "전날 밤 시간표 딱 확인하고 필요한 책, 프린트물, 필통 완벽 세팅 완료",
+                type: "PJ"
+            }
+        ];
+
+        // 결과 분석 데이터
+        const results = {
+            ISTJ: { title: "🎒 매점행 급행열차 탑승자 (바른생활 모범생)", desc: "규칙과 질서를 사랑하는 당신! 숙제와 수행평가 기한을 어겨본 적이 거의 없습니다. 겉으로는 조용해 보여도 자기 할 일은 완벽하게 해내는 반의 숨은 에이스입니다." },
+            ISFJ: { title: "😇 반의 평화를 지키는 수호요정", desc: "주변 친구들을 세심하게 챙겨주는 따뜻한 사람입니다. 조별과제 무임승차자가 있어도 차마 대놓고 화는 못 내고 속으로 앓는 편이지만, 친구들이 가장 의지하는 1순위 친구!" },
+            INFJ: { title: "🔮 교실 구석의 미스터리 철학가", desc: "생각이 정말 많고 깊은 유형입니다. 겉으로는 조용히 수업을 듣는 것 같지만, 머릿속에서는 온갖 상상과 우주의 신비를 탐구하고 있을 확률이 높습니다. 친해지면 반전 매력이 넘쳐요." },
+            INTJ: { title: "🧠 전교 1등 포스의 은둔형 지략가", desc: "비효율적인 것을 극도로 싫어합니다. 쌤들이 엉뚱한 소리 하면 속으로 팩폭을 날리고 있죠. 관심 없는 과목은 쳐다도 안 보지만, 꽂힌 과목은 전교 1등급으로 파고듭니다." },
+            ISTP: { title: "🛌 등교하자마자 기절하는 효율 끝판왕", desc: "에너지 절약의 달인. 쉬는 시간엔 무조건 자거나 엎드려 있습니다. 하지만 체육 시간이나 축제 등 본인이 재밌어하는 순간에는 엄청난 재능과 날렵함을 보여주는 반전 매력의 소유자!" },
+            ISFP: { title: "🎨 프로 누워있기러, 교실의 평화주의자", desc: "만사가 귀찮지만 친구들의 거절은 또 잘 못 합니다. 공감 능력이 뛰어나서 친구들 고민 상담을 잘 들어주며, 예술적인 감각이나 본인만의 확고한 취향을 가진 경우가 많습니다." },
+            INFP: { title: "🦄 수업 시간 멍 때리기 전국 수석", desc: "판타지 소설이나 만화 속 주인공 같은 상상을 자주 합니다. 감수성이 풍부해서 사소한 일에도 감동을 잘 받고, 친한 친구들 앞에서는 세상 또라이(?)가 되지만 낯선 사람 앞에서는 한없이 얌전해집니다." },
+            INTP: { title: "🧪 움직이는 걸어 다니는 물음표 요정", desc: "이해되지 않는 공식이나 개념은 끝까지 받아들이지 못하는 프로 질문러(속으로). 벼락치기의 천재이며, 남들이 관심 없는 특이한 분야의 덕후일 확률이 매우 높습니다." },
+            ESTP: { title: "🔥 쉬는 시간 매점 1등 돌격대장", desc: "몸으로 부딪히는 걸 좋아하고 말보다 행동이 빠릅니다. 학교 마스코트 같은 존재로, 쌤들이랑도 장난치며 친하게 지내는 인싸 중의 핵인싸 유형입니다." },
+            ESFP: { title: "🎉 축제 무대 장악하는 인간 에너자이저", desc: "학교에 공부하러 오는 게 아니라 친구들이랑 놀러 오는 유형입니다. 리액션이 방청객 급이라 주변에 항상 친구들이 바글바글하며, 반 분위기를 주도하는 무드의 메이커입니다." },
+            ENFP: { title: "🌈 온 동네 소문 다 내고 다니는 골든리트리버", desc: "옆 반, 뒷 반, 심지어 다른 학년까지 친구가 있습니다. 호기심이 많아서 온갖 학교 행사에 다 참견하지만 끈기가 살짝 부족해 마무리는 친구들의 몫이 되곤 합니다." },
+            ENTP: { title: "📢 쌤들이랑 말싸움해서 이기는 프로 반박러", desc: "학교의 온갖 규칙에 '왜 그래야 하죠?'라며 의문을 제기하는 스타일. 토론 시간이나 발표 시간에 날아다니며, 특유의 능글맞음과 말빨로 미워할 수 없는 매력을 뽐냅니다." },
+            ESTJ: { title: "📢 칠판에 '떠든 사람' 적는 FM 반장", desc: "리더십의 정석. 조별 과제를 하면 하드캐리하며 조원들을 이끕니다. 계획대로 척척 진행되어야 직성이 풀리며, 잔소리는 좀 많아도 이 유형과 같은 조가 되면 무조건 버스는 보장됩니다." },
+            ESFJ: { title: "🤝 전교생이랑 다 아는 마당발 학생회장", desc: "공감 능력도 좋은데 리더십까지 있는 완벽한 사교가. 반 친구들 생일은 다 꿰뚫고 챙겨주며, 학급의 대소사를 도맡아 처리하는 정 많고 든든한 반장 스타일입니다." },
+            ENFJ: { title: "🌟 친구들을 바른길로 인도하는 따뜻한 멘토", desc: "인류애가 넘쳐나는 유형입니다. 소외되는 친구 없이 모두를 아우르려고 노력하며, 다정다감한 성격으로 쌤들에게도 예쁨 받고 친구들에게도 인기가 많습니다." },
+            ENTJ: { title: "👑 전교를 지배하려는 야망 가득 전교회장", desc: "목표가 생기면 무조건 이뤄내야 하는 열정파. 비효율적으로 일하는 꼴을 못 보며, 학생회나 동아리를 직접 만들어서 장으로 이끌어야 직성이 풀리는 타고난 보스 유형입니다." }
+        };
+
+        let currentIdx = 0;
+        let scores = { E: 0, I: 0, N: 0, S: 0, T: 0, F: 0, P: 0, J: 0 };
+
+        function startTest() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIdx >= questions.length) {
+                showResult();
+                return;
+            }
+
+            // 프로그레스 바 업데이트
+            const percent = (currentIdx / questions.length) * 100;
+            document.getElementById('progress').style.width = percent + '%';
+            
+            // 질문 표시
+            const qObj = questions[currentIdx];
+            document.getElementById('question-number').innerText = `Q${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('question').innerText = qObj.q;
+            document.getElementById('answerA').innerText = qObj.a;
+            document.getElementById('answerB').innerText = qObj.b;
+        }
+
+        function submitAnswer(choice) {
+            const qObj = questions[currentIdx];
+            const type = qObj.type; // "EI", "NS", "TF", "PJ"
+            
+            if (choice === 'A') {
+                scores[type[0]]++;
+            } else {
+                scores[type[1]]++;
+            }
+
+            currentIdx++;
+            showQuestion();
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // 점수 계산을 통해 MBTI 도출
+            let mbti = "";
+            mbti += (scores.E >= scores.I) ? "E" : "I";
+            mbti += (scores.N >= scores.S) ? "N" : "S";
+            mbti += (scores.T >= scores.F) ? "T" : "F";
+            mbti += (scores.J >= scores.P) ? "J" : "P";
+
+            const resultObj = results[mbti];
+
+            document.getElementById('result-mbti').innerText = mbti;
+            document.getElementById('result-explain').innerHTML = `
+                <strong>${resultObj.title}</strong><br><br>
+                ${resultObj.desc}
+            `;
+        }
+
+        function restartTest() {
+            currentIdx = 0;
+            scores = { E: 0, I: 0, N: 0, S: 0, T: 0, F: 0, P: 0, J: 0 };
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
